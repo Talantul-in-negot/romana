@@ -47,7 +47,13 @@
     });
     scene.replaceChildren(...nodes);
     mascot.textContent = s.mascot;
+    parade.replaceChildren(...s.animals.slice(0, 5).map((a, i) => {
+      const n = document.createElement('span'); n.textContent = a; n.style.animationDelay = `${-i * 0.8}s`; return n;
+    }));
   }
+
+  // pe telefon fundalul e acoperit de text: o bandă cu animale îl lasă la vedere
+  const parade = el('parade'); parade.setAttribute('aria-hidden', 'true');
 
   // ---------- mascota ----------
   const buddy = el('buddy');
@@ -124,6 +130,16 @@
   document.body.prepend(scene);
   document.body.append(buddy);
   document.getElementById('theme').before(sel);
+  document.getElementById('app').before(parade);
+
+  // pagina curentă e marcată în meniu
+  function markNav() {
+    const part = (location.hash.split('/')[1] || '');
+    const section = ['topics', 'topic', 'print-topic'].includes(part) ? 'topics' : ['glossary', 'review', 'stats'].includes(part) ? part : '';
+    document.querySelectorAll('.top nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + section));
+  }
+  addEventListener('hashchange', markNav);
+  markNav();
   drawScene();
   say('Salut! Hai să învățăm! 👋', 4000);
 })();

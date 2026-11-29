@@ -31,13 +31,34 @@ body{background:transparent;font-family:"Nunito","Trebuchet MS","Segoe UI",syste
 @keyframes fly{0%{transform:translate(-60px,0)}25%{transform:translate(26vw,-26px)}50%{transform:translate(52vw,14px)}75%{transform:translate(78vw,-18px)}100%{transform:translate(calc(100vw + 60px),0)}}
 @keyframes twinkle{from{opacity:.45}to{opacity:1}}
 
+/* meniul de sus: colorat după decor */
+:root{--head1:#2b8a3e;--head2:#0b7285}
+:root[data-scene=ocean]{--head1:#1864ab;--head2:#0b7285}
+:root[data-scene=spatiu]{--head1:#3b2a86;--head2:#862e9c}
+:root[data-scene=savana]{--head1:#a94b00;--head2:#c92a2a}
+:root[data-scene=ferma]{--head1:#6741d9;--head2:#a61e4d}
+:root[data-scene=linistit]{--head1:#364fc7;--head2:#364fc7}
+:root[data-scene] .top{background:linear-gradient(100deg,var(--head1),var(--head2));border-bottom:4px solid #ffd43b;border-radius:0 0 22px 22px;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+:root[data-scene] .brand{color:#fff;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+:root[data-scene] .top nav{gap:7px}
+:root[data-scene] .top nav a{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;color:#fff;background:rgba(0,0,0,.2);transition:transform .15s}
+:root[data-scene] .top nav a:hover{background:rgba(0,0,0,.34);transform:translateY(-2px)}
+:root[data-scene] .top nav a.on{background:#ffd43b;color:#2b2100}
+.top nav a::before{font-size:17px;line-height:1.2}
+.top nav a[href="#/"]::before{content:"📚"}
+.top nav a[href="#/topics"]::before{content:"🧩"}
+.top nav a[href="#/glossary"]::before{content:"🔎"}
+.top nav a[href="#/review"]::before{content:"🔁"}
+.top nav a[href="#/stats"]::before{content:"🏆"}
+#scene-pick{background:#fff;color:#1d2433}
+:root[data-scene] #theme{background:#fff;color:#1d2433;border:0}
+.parade{display:none}
+
 /* foaia de lucru rămâne liniștită, ca textul să se citească ușor */
 main{background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:26px;margin-top:16px;margin-bottom:18px;box-shadow:0 10px 30px rgba(20,30,60,.14)}
 @media(max-width:1020px){main{margin-left:8px;margin-right:8px}}
 .foot{background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--ink);padding:14px 90px 150px 16px}
-.top{flex-wrap:wrap;border-bottom:4px solid var(--brand);background:var(--card)}
-.top nav a{padding:3px 8px;border-radius:99px}
-.top nav a:hover{background:var(--brand2)}
+.top{flex-wrap:wrap}
 #scene-pick{min-width:0;padding:5px 8px;border-radius:99px;font-size:14px;font-weight:700;border:2px solid var(--brand);cursor:pointer}
 #theme{border-radius:50%}
 h1,h2{color:var(--brand)}
@@ -96,12 +117,12 @@ a.card[href="#/u/u5"]{border-top-color:#cc5de8}a.card[href="#/u/u5"]::after{cont
   .mascot{width:52px;height:52px;font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){
-  .scene *,.scene::before,.mascot,.fb,.big,.opt.ok{animation:none!important}
+  .scene *,.scene::before,.parade span,.mascot,.fb,.big,.opt.ok{animation:none!important}
   .scene .flyer{display:none}
   a.card:hover,.lesson-row:hover,.btn:hover:not(:disabled),.opt:hover:not(:disabled){transform:none}
 }
 @media print{
-  .scene,.buddy,.confetti,#scene-pick{display:none!important}
+  .scene,.parade,.buddy,.confetti,#scene-pick{display:none!important}
   html,body{background:#fff}
   main{background:#fff;box-shadow:none;margin:0;border-radius:0}
   h1,h2{color:#000}
@@ -111,8 +132,18 @@ a.card[href="#/u/u5"]{border-top-color:#cc5de8}a.card[href="#/u/u5"]::after{cont
 @media(max-width:600px){
   .top{gap:6px;padding:7px 8px}
   .brand{font-size:13px}
-  .top nav{order:3;width:100%;justify-content:space-between;gap:0;font-size:13px}
-  .top nav a{padding:3px 5px}
+  :root[data-scene] .top nav{order:3;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:11px}
+  :root[data-scene] .top nav a{flex-direction:column;gap:0;padding:3px 0;border-radius:12px}
+  :root[data-scene] .brand{font-size:13px}
+  .top nav a:nth-child(n)::before{font-size:18px}
+  /* decorul la vedere: bandă cu cer, pământ și animale + panou mai transparent */
+  :root:not([data-scene=linistit]) .parade{display:flex;justify-content:space-around;align-items:flex-end;height:104px;padding:0 6px 14px;margin-top:-18px;background:var(--ground) bottom/100% 66px no-repeat}
+  .parade span{font-size:46px;line-height:1;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 5px 3px rgba(0,0,0,.2))}
+  :root[data-theme=dark] .parade{filter:brightness(.7)}
+  :root:not([data-scene=linistit]) main{margin:0 12px 18px;padding:14px 10px 40px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+  .scene .sun{display:none}
   #scene-pick{font-size:12px;padding:3px 4px;max-width:118px}
   #theme{width:30px;height:30px}
 }
+/* ecrane medii: meniul trece pe al doilea rând */
+@media(min-width:601px) and (max-width:1140px){.top{row-gap:8px}.top nav{order:3;width:100%;flex-wrap:wrap}}
