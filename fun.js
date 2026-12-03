@@ -32,12 +32,6 @@
     const s = SCENES[current];
     document.documentElement.dataset.scene = current;
     const nodes = [el('sun'), el('ground')];
-    s.animals.forEach((a, i) => {
-      const [side, top, off] = SPOTS[i % SPOTS.length];
-      const n = el('animal', a);
-      n.style.cssText = `${side}:${off}vw;top:${top}%;animation-delay:${-i * 0.7}s`;
-      nodes.push(n);
-    });
     s.decor.forEach((d, i) => {
       const n = el('decor', d);
       n.style.cssText = `left:${4 + i * 17}%;bottom:${i % 2 ? 6 : 18}px`;
