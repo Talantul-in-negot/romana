@@ -157,9 +157,82 @@
   }
   form.onsubmit = e => { e.preventDefault(); ask(input.value); };
 
-  function open() { pop.hidden = false; drawChips(); setTimeout(() => input.focus({ preventScroll: true }), 50); document.body.classList.add('helper-open'); }
+  function open() { pop.hidden = false; drawChips(); setTimeout(() => input.focus({ preventScroll: true }), 50); document.body.classList.add('helper-open'); document.querySelector('.mascot') && document.querySelector('.mascot').classList.add('seen'); }
   function close() { pop.hidden = true; document.body.classList.remove('helper-open'); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); });
-  window.HELPER = { open, close, toggle: () => pop.hidden ? open() : close(), robot: ROBOT };
+  // ---------- robotul 3D (three.js, ca în original); fără bibliotecă rămâne robotul desenat ----------
+  const BOTS = [];
+  function makeBot(w, h) {
+    var T = window.THREE; if (!T) return null;
+    var ren; try { ren = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
+    ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(w, h);
+    ren.outputEncoding = T.sRGBEncoding;
+    var scene = new T.Scene(), cam = new T.PerspectiveCamera(28, w / h, 0.1, 50);
+    cam.position.set(0, 0.35, 7.2); cam.lookAt(0, 0.15, 0);
+    scene.add(new T.HemisphereLight(0xffffff, 0x5a6a85, 0.9));
+    var key = new T.DirectionalLight(0xffffff, 0.9); key.position.set(-3, 4, 5); scene.add(key);
+    var rim = new T.DirectionalLight(0x9cc8ff, 0.6); rim.position.set(3, 1, -3); scene.add(rim);
+    var std = function (c, r, m, e) { return new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0, emissive: e || 0x000000 }); };
+    var g = new T.Group(); scene.add(g);
+    var head = new T.Group(); g.add(head);
+    // body: soft rounded shell
+    var shell = new T.Mesh(new T.SphereGeometry(1, 64, 48), std(0x3f86d8, 0.32, 0.15)); shell.scale.set(1.08, 0.95, 0.92); head.add(shell);
+    // face screen
+    var screen = new T.Mesh(new T.SphereGeometry(1, 64, 48), std(0x0f2440, 0.18, 0.3)); screen.scale.set(0.8, 0.6, 0.42); screen.position.set(0, 0.02, 0.6); head.add(screen);
+    // eyes and mouth glow
+    var glow = new T.MeshStandardMaterial({ color: 0x8ff0ff, emissive: 0x4fdcff, emissiveIntensity: 1.1, roughness: 0.3 });
+    var eyes = [-0.3, 0.3].map(function (x) { var e = new T.Mesh(new T.SphereGeometry(1, 32, 24), glow); e.scale.set(0.12, 0.17, 0.06); e.position.set(x, 0.08, 1.0); head.add(e); return e; });
+    var mouth = new T.Mesh(new T.TorusGeometry(0.15, 0.035, 12, 32, Math.PI), glow); mouth.position.set(0, -0.2, 1.0); mouth.rotation.z = Math.PI; head.add(mouth);
+    // ears, antenna
+    [-1, 1].forEach(function (s) { var ear = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.14, 32), std(0x1c4f8f, 0.35, 0.2)); ear.rotation.z = Math.PI / 2; ear.position.set(s * 1.07, 0.02, 0); head.add(ear); });
+    var stalk = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.42, 16), std(0x1c4f8f, 0.4)); stalk.position.y = 1.08; head.add(stalk);
+    var tipMat = new T.MeshStandardMaterial({ color: 0xffd54f, emissive: 0xffb300, emissiveIntensity: 0.8, roughness: 0.3 });
+    var tip = new T.Mesh(new T.SphereGeometry(0.13, 32, 24), tipMat); tip.position.y = 1.34; head.add(tip);
+    // little arms
+    var arms = [-1, 1].map(function (s) { var a = new T.Mesh(new T.SphereGeometry(1, 32, 24), std(0x2f6fb8, 0.35, 0.1)); a.scale.set(0.16, 0.24, 0.16); a.position.set(s * 1.0, -0.62, 0.15); g.add(a); return a; });
+    var self = { el: ren.domElement, mood: 'ok', hopAt: -9, look: 0 };
+    self.setMood = function (m) {
+      self.mood = m;
+      tipMat.color.set(m === 'worry' ? 0xff8a65 : 0xffd54f); tipMat.emissive.set(m === 'worry' ? 0xff5722 : 0xffb300);
+      mouth.rotation.z = Math.PI; mouth.position.y = -0.2;
+      mouth.scale.set(m === 'happy' ? 1.35 : 1, m === 'happy' ? 1.35 : 1, 1);
+    };
+    self.hop = function (t) { self.hopAt = t; };
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    self.tick = function (t) {
+      self.lastT = t;
+      var a = still ? 0 : 1, dt = t - self.hopAt, hop = dt < 0.6 ? Math.sin(dt / 0.6 * Math.PI) * 0.35 : 0;
+      var cheer = self.mood === 'happy' && dt < 2.2 ? dt / 2.2 * Math.PI * 2 : 0;
+      g.position.y = a * (Math.sin(t * 1.8) * 0.07 + hop);
+      g.rotation.y = a * (Math.sin(t * 0.6) * 0.3 + self.look * 0.5) + cheer;
+      head.rotation.z = a * (self.mood === 'worry' ? Math.sin(t * 1.3) * 0.08 : Math.sin(t * 0.9) * 0.04);
+      var blink = (t % 4.3) < 0.13 ? 0.15 : 1;
+      eyes.forEach(function (e) { e.scale.y = 0.17 * blink; e.position.x = Math.sign(e.position.x) * 0.3 + self.look * 0.08; });
+      arms.forEach(function (arm, i) { arm.rotation.z = a * (self.mood === 'happy' && dt < 2.2 ? (i ? -1 : 1) * Math.sin(t * 9) * 0.6 : Math.sin(t * 1.8 + i) * 0.15); });
+      tipMat.emissiveIntensity = 0.6 + 0.4 * Math.sin(t * 3.5);
+      ren.render(scene, cam);
+    };
+    BOTS.push(self); return self;
+  }
+  let mascotBot = null, faceBot = null, moodTimer = 0;
+  const T0 = performance.now(), clock = () => (performance.now() - T0) / 1000;
+  const visible = el => el.isConnected && el.offsetWidth > 0;
+  function init3D() {
+    const mascotEl = document.querySelector('.mascot'), faceEl = head.firstChild;
+    mascotBot = makeBot(66, 74); faceBot = makeBot(46, 52);
+    if (!mascotBot) return;
+    mascotEl.replaceChildren(mascotBot.el); mascotEl.classList.add('bot3d');
+    if (faceBot) faceEl.replaceChildren(faceBot.el);
+    addEventListener('mousemove', e => { const l = (e.clientX / innerWidth - 0.5) * 1.2; BOTS.forEach(x => { x.look = l; }); });
+    (function loop() { const t = clock(); BOTS.forEach(x => { if (visible(x.el)) x.tick(t); }); requestAnimationFrame(loop); })();
+  }
+  function react(mood) {
+    BOTS.forEach(b => { b.setMood(mood); b.hop(clock()); });
+    clearTimeout(moodTimer); if (mood !== 'ok') moodTimer = setTimeout(() => BOTS.forEach(b => b.setMood('ok')), 2600);
+  }
+  if (window.THREE) init3D();
+  else { const s = document.createElement('script'); s.async = true; s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload = () => window.THREE && init3D(); s.onerror = () => {}; document.head.append(s); }
+
+  window.HELPER = { open, close, toggle: () => pop.hidden ? open() : close(), robot: ROBOT, react };
   if (window.FUN && FUN.bindHelper) FUN.bindHelper();
 })();

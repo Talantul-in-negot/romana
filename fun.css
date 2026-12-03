@@ -191,3 +191,15 @@ a.card[href="#/u/u5"]{border-top-color:#cc5de8}a.card[href="#/u/u5"]::after{cont
 }
 @media(prefers-reduced-motion:reduce){.mascot svg,.mascot .head,.mascot .eye,.mascot .tip,.mascot .shadow,.helper-face *,.def.found{animation:none!important}}
 @media print{.helper-pop{display:none!important}}
+
+/* robotul 3D: inel galben și punct „întreabă-mă” */
+.mascot.robot{border-color:#f2b705;border-width:4px;width:84px;height:84px}
+.mascot.bot3d svg{display:none}
+.mascot.bot3d canvas{display:block}
+.mascot.robot::after{content:"";position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#f2b705;border:3px solid var(--card);animation:glowdot 1.8s ease-in-out infinite}
+.mascot.robot.seen::after{display:none}
+.mascot{position:relative}
+.helper-face canvas{display:block}
+.mascot.bot3d.hop,.mascot.bot3d.shake{animation:none}
+@keyframes glowdot{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media(max-width:600px){.mascot.robot{width:72px;height:72px}}
