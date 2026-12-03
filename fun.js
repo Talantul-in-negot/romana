@@ -46,7 +46,7 @@
       nodes.push(n);
     });
     scene.replaceChildren(...nodes);
-    mascot.textContent = s.mascot;
+    if (!window.HELPER) mascot.textContent = s.mascot;
     parade.replaceChildren(...s.animals.slice(0, 5).map((a, i) => {
       const n = document.createElement('span'); n.textContent = a; n.style.animationDelay = `${-i * 0.8}s`; return n;
     }));
@@ -80,6 +80,12 @@
   const GOOD = ['Bravo! 🎉', 'Super! ⭐', 'Excelent! 🌟', 'Așa da! 👏', 'Ești pe drumul bun! 🚀'];
   const RETRY = ['Nu-i nimic, mai încearcă! 💪', 'Aproape! Citește explicația. 🔍', 'Din greșeli învățăm! 🌱'];
   mascot.onclick = () => { hop('hop'); say(pick(TIPS), 5000); };
+  // asistentul (helper.js) preia mascota: robotul deschide fereastra de întrebări
+  function bindHelper() {
+    mascot.innerHTML = HELPER.robot; mascot.classList.add('robot');
+    mascot.title = 'Întreabă-mă'; mascot.setAttribute('aria-label', 'Asistentul: pune o întrebare');
+    mascot.onclick = () => { bubble.classList.remove('show'); HELPER.toggle(); };
+  }
 
   // ---------- confetti ----------
   const COLORS = ['#ff6b6b', '#ffd43b', '#51cf66', '#339af0', '#cc5de8', '#ff922b'];
@@ -117,6 +123,8 @@
       say(pct === 100 ? 'Perfect! Ești de aur! 🏆' : pct >= 70 ? 'Felicitări, ai trecut! 🎉' : 'Mai repetă puțin și vei reuși! 💪', 5000);
       if (pct >= 70) confetti(pct === 100 ? 110 : 60, innerWidth / 2, innerHeight * 0.45);
     },
+    bindHelper, tip() { hop('hop'); say(pick(TIPS), 5000); },
+    helperSaid(ok) { mascot.classList.toggle('worry', !ok); hop(ok ? 'hop' : 'shake'); },
     declared() { hop('hop'); say('Notat! Acum dovedește în „Exersează”. 😉'); }
   };
 
