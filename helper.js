@@ -22,6 +22,16 @@
   const themesOf = l => THEMES.filter(t => t.lessons.includes(l.id));
   const lessonById = id => { for (const u of D.units) for (const l of u.lessons) if (l.id === id) return { l, u }; return null; };
   const plain = s => String(s).replace(/\[\[|\]\]|\{\{|\}\}/g, '');
+  // [[cuvânt]] = subliniat, {{desinență}} = colorat (ca în lecții)
+  function rich(str) {
+    const root = document.createDocumentFragment(), stack = [root];
+    String(str).split(/(\[\[|\]\]|\{\{|\}\})/).forEach(part => {
+      if (part === '[[' || part === '{{') { const e = h('span', { class: part === '[[' ? 'hw' : 'hm' }); stack[stack.length - 1].appendChild(e); stack.push(e); }
+      else if (part === ']]' || part === '}}') { if (stack.length > 1) stack.pop(); }
+      else if (part) stack[stack.length - 1].appendChild(document.createTextNode(part));
+    });
+    return root;
+  }
   const cut = (s, n) => s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s;
 
   // ---------- întrebări despre folosirea aplicației (scrise dinainte) ----------
@@ -110,12 +120,16 @@
   function drawChips() { chips.replaceChildren(...suggestions().map(q => h('button', { type: 'button', class: 'askq', onclick: () => ask(q) }, q))); }
 
   function noteCard(x, big) {
+    const body = x.t.textM || x.t.text, exs = x.t.examplesM || x.t.examples || [];
+    const marked = /\[\[|\{\{/.test(body + exs.join(''));
     return h('div', { class: 'helper-card' },
       h('div', { class: 'kind' }, `Unitatea ${x.u.unit.number} · lecția ${x.l.number} · ${x.l.title}`),
-      h('b', {}, plain(x.t.term)), h('p', {}, big ? plain(x.t.text) : cut(plain(x.t.text), 140)),
+      h('b', {}, rich(x.t.termM || x.t.term)), h('p', {}, rich(big ? body : cut(body, 150))),
+      big && exs.length ? h('p', { class: 'helper-ex' }, 'Exemple: ', exs.flatMap((e, i) => [i ? ' · ' : '', rich(e)])) : null,
+      big && marked ? h('p', { class: 'helper-legend' }, h('span', { class: 'hw' }, 'subliniat'), ' = cuvântul despre care vorbim · ', h('span', { class: 'hm' }, 'colorat'), ' = desinența sau grupul de litere') : null,
       h('button', { type: 'button', class: 'btn' + (big ? '' : ' ghost'), onclick: () => goTo(x) }, big ? '📍 Du-mă la răspuns' : 'Vezi în lecție →'));
   }
-  function say(who, content) { out.replaceChildren(h('div', { class: 'helper-q' }, who), ...content); out.scrollIntoView({ block: 'nearest' }); }
+  function say(who, content) { pop.classList.add('answered'); out.scrollTop = 0; out.replaceChildren(h('div', { class: 'helper-q' }, who), ...content); out.scrollIntoView({ block: 'nearest' }); }
 
   function ask(question) {
     const q = String(question).trim(); if (!q) return;
@@ -143,7 +157,7 @@
     if (r.hits.length) {
       if (!faq) parts.push(h('p', {}, 'Am găsit asta:'));
       parts.push(noteCard(r.hits[0], !faq));
-      const more = r.hits.filter((x, i) => i > 0 && x.term !== r.hits[0].term).slice(0, 3);
+      const more = r.hits.filter((x, i) => i > 0 && x.term !== r.hits[0].term && x.sc >= r.hits[0].sc * 0.6).slice(0, 3);
       if (more.length) parts.push(h('p', { class: 'muted' }, 'Vezi și:'), ...more.map(x => noteCard(x, false)));
     }
     if (r.themes.length) parts.push(h('p', {}, r.themes.map(t => h('a', { class: 'btn ghost', href: '#/topic/' + t.id, onclick: () => { if (innerWidth < 700) close(); } }, `${t.icon} Recapitulare: ${t.title}`))));
@@ -157,7 +171,7 @@
   }
   form.onsubmit = e => { e.preventDefault(); ask(input.value); };
 
-  function open() { pop.hidden = false; drawChips(); setTimeout(() => input.focus({ preventScroll: true }), 50); document.body.classList.add('helper-open'); document.querySelector('.mascot') && document.querySelector('.mascot').classList.add('seen'); }
+  function open() { pop.hidden = false; pop.classList.remove('answered'); drawChips(); setTimeout(() => input.focus({ preventScroll: true }), 50); document.body.classList.add('helper-open'); document.querySelector('.mascot') && document.querySelector('.mascot').classList.add('seen'); }
   function close() { pop.hidden = true; document.body.classList.remove('helper-open'); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); });
   // ---------- robotul 3D (three.js, ca în original); fără bibliotecă rămâne robotul desenat ----------

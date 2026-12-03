@@ -213,3 +213,11 @@ a.card[href="#/u/u5"]{border-top-color:#cc5de8}a.card[href="#/u/u5"]::after{cont
 .mascot.bot3d canvas{filter:drop-shadow(0 6px 6px rgba(20,40,80,.35))}
 .helper-face{width:58px;height:64px;background:transparent;border-radius:0}
 @media(max-width:600px){.mascot.robot{width:80px;height:88px}}
+
+/* răspunsurile asistentului: exemple cu desinențele marcate */
+.helper-card p{white-space:pre-line}
+.helper-ex{font-style:italic;background:var(--card);border-radius:10px;padding:6px 10px;font-size:15.5px}
+.helper-legend{font-size:12px;color:var(--mute);margin:.2em 0 .6em}
+/* după un răspuns, loc mai mult pentru el */
+.helper-pop.answered .helper-qs{display:none}
+@media(max-width:600px){.helper-pop.answered .helper-title span{display:none}.helper-pop{max-height:76vh}}
