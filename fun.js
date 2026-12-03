@@ -25,6 +25,9 @@
   // poziții pe margini [stânga/dreapta, % de sus, distanța de margine în vw]
   const SPOTS = [['left', 14, 2], ['right', 18, 3], ['left', 36, 6], ['right', 40, 1.5], ['left', 58, 1.5], ['right', 62, 6], ['left', 76, 7], ['right', 78, 2]];
 
+  // [lățime px, % de sus, secunde pentru o traversare, opacitate, px de sus pe telefon]
+  const CLOUDS = [[210, 7, 95, 0.95, 103], [130, 19, 70, 0.85, 108], [260, 30, 120, 0.9, 101], [170, 13, 85, 0.8, 110], [120, 40, 105, 0.75, 106]];
+
   function drawScene() {
     const s = SCENES[current];
     document.documentElement.dataset.scene = current;
@@ -40,9 +43,10 @@
       n.style.cssText = `left:${4 + i * 17}%;bottom:${i % 2 ? 6 : 18}px`;
       nodes.push(n);
     });
-    s.air.forEach((a, i) => {
-      const n = el('flyer', a);
-      n.style.cssText = `top:${12 + i * 24}%;animation-duration:${38 + i * 13}s;animation-delay:${-i * 17}s`;
+    // nori pufoși, albi, care trec lent de la stânga la dreapta
+    if (current !== 'linistit') CLOUDS.forEach(([w, top, dur, op, tm], i) => {
+      const n = el('cloud');
+      n.style.cssText = `--w:${w}px;--t:${top}%;--tm:${tm}px;opacity:${op};animation-duration:${dur}s;animation-delay:${-i * dur / CLOUDS.length}s`;
       nodes.push(n);
     });
     scene.replaceChildren(...nodes);
