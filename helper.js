@@ -219,7 +219,7 @@
   const visible = el => el.isConnected && el.offsetWidth > 0;
   function init3D() {
     const mascotEl = document.querySelector('.mascot'), faceEl = head.firstChild;
-    mascotBot = makeBot(66, 74); faceBot = makeBot(46, 52);
+    mascotBot = makeBot(92, 100); faceBot = makeBot(58, 64);
     if (!mascotBot) return;
     mascotEl.replaceChildren(mascotBot.el); mascotEl.classList.add('bot3d');
     if (faceBot) faceEl.replaceChildren(faceBot.el);
