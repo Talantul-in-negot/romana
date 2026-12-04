@@ -125,7 +125,9 @@
     return h('div', { class: 'helper-card' },
       h('div', { class: 'kind' }, `Unitatea ${x.u.unit.number} · lecția ${x.l.number} · ${x.l.title}`),
       h('b', {}, rich(x.t.termM || x.t.term)), h('p', {}, rich(big ? body : cut(body, 150))),
-      big && exs.length ? h('p', { class: 'helper-ex' }, 'Exemple: ', exs.flatMap((e, i) => [i ? ' · ' : '', rich(e)])) : null,
+      big && exs.length ? h('p', { class: 'helper-ex' }, exs.some(e => /\s/.test(String(e).replace(/\[\[|\]\]|\{\{|\}\}/g, '')))
+        ? ['Exemple:', ...exs.flatMap(e => [h('br'), '• ', rich(e)])]
+        : ['Exemple: ', ...exs.flatMap((e, i) => [i ? ' · ' : '', rich(e)])]) : null,
       big && marked ? h('p', { class: 'helper-legend' }, h('span', { class: 'hw' }, 'subliniat'), ' = cuvântul despre care vorbim · ', h('span', { class: 'hm' }, 'colorat'), ' = desinența sau grupul de litere') : null,
       h('button', { type: 'button', class: 'btn' + (big ? '' : ' ghost'), onclick: () => goTo(x) }, big ? '📍 Du-mă la răspuns' : 'Vezi în lecție →'));
   }

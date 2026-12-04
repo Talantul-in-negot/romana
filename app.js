@@ -37,7 +37,12 @@
     });
     return root;
   }
-  const exList = (t, label) => (t.examplesM || t.examples || []).flatMap((e, i) => [i ? ' · ' : label, rich(e)]);
+  // exemple formate din mai multe cuvinte (de ex. gradele de comparație) se scriu pe rânduri separate; cuvintele singure stau pe un rând, între „·”
+  const exList = (t, label) => {
+    const ex = t.examplesM || t.examples || [];
+    if (ex.some(e => /\s/.test(String(e).replace(/\[\[|\]\]|\{\{|\}\}/g, '')))) return [label.trim(), ...ex.flatMap(e => [h('br'), '• ', rich(e)])];
+    return ex.flatMap((e, i) => [i ? ' · ' : label, rich(e)]);
+  };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
   const allLessons = () => D.units.flatMap(u => u.lessons.map(l => Object.assign(l, { unitId: u.unit.id })));

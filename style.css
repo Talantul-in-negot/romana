@@ -100,7 +100,7 @@ input.txt,select{font:inherit;padding:9px 12px;border:1px solid var(--line);bord
 
 /* cuvântul despre care vorbim și marca gramaticală */
 .hw{text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
-.hm{color:#c2255c;font-weight:800;background:rgba(230,73,128,.14);border-radius:3px;font-style:normal}
-[data-theme=dark] .hm{color:#faa2c1}
+.hm{color:#d9001b;font-weight:800;background:rgba(224,49,49,.13);border-radius:3px;font-style:normal}
+[data-theme=dark] .hm{color:#ff8787}
 .legend{font-size:13px;color:var(--mute);margin:6px 0}
 @media print{.hm{color:#000;background:#ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hw{text-decoration-color:#000}}
