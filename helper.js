@@ -25,8 +25,9 @@
   // [[cuvânt]] = subliniat, {{desinență}} = colorat (ca în lecții)
   function rich(str) {
     const root = document.createDocumentFragment(), stack = [root];
-    String(str).split(/(\[\[|\]\]|\{\{|\}\})/).forEach(part => {
-      if (part === '[[' || part === '{{') { const e = h('span', { class: part === '[[' ? 'hw' : 'hm' }); stack[stack.length - 1].appendChild(e); stack.push(e); }
+    String(str).replace(/(^|\n)((?:pozitiv|comparativ|superlativ)[^:\n]*)(?=:)/gi, '$1^^$2^^').split(/(\[\[|\]\]|\{\{|\}\}|\^\^)/).forEach(part => {
+      if (part === '^^') { if (stack[stack.length - 1].className === 'hd') stack.pop(); else { const e = h('b', { class: 'hd' }); stack[stack.length - 1].appendChild(e); stack.push(e); } }
+      else if (part === '[[' || part === '{{') { const e = h('span', { class: part === '[[' ? 'hw' : 'hm' }); stack[stack.length - 1].appendChild(e); stack.push(e); }
       else if (part === ']]' || part === '}}') { if (stack.length > 1) stack.pop(); }
       else if (part) stack[stack.length - 1].appendChild(document.createTextNode(part));
     });

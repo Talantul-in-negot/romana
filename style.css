@@ -104,3 +104,6 @@ input.txt,select{font:inherit;padding:9px 12px;border:1px solid var(--line);bord
 [data-theme=dark] .hm{color:#ff8787}
 .legend{font-size:13px;color:var(--mute);margin:6px 0}
 @media print{.hm{color:#000;background:#ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hw{text-decoration-color:#000}}
+/* etichetele gradelor de comparație (pozitiv, comparativ…) */
+.hd{font-weight:800;color:var(--brand);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--brand2)}
+@media print{.hd{color:#000;text-decoration:none}}
