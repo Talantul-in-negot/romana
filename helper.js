@@ -174,7 +174,7 @@
   }
   form.onsubmit = e => { e.preventDefault(); ask(input.value); };
 
-  function open() { pop.hidden = false; pop.classList.remove('answered'); drawChips(); setTimeout(() => input.focus({ preventScroll: true }), 50); document.body.classList.add('helper-open'); document.querySelector('.mascot') && document.querySelector('.mascot').classList.add('seen'); }
+  function open() { pop.hidden = false; BOTS.forEach(b => b.wave(clock())); pop.classList.remove('answered'); drawChips(); setTimeout(() => input.focus({ preventScroll: true }), 50); document.body.classList.add('helper-open'); document.querySelector('.mascot') && document.querySelector('.mascot').classList.add('seen'); }
   function close() { pop.hidden = true; document.body.classList.remove('helper-open'); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); });
   // ---------- robotul 3D (three.js, ca în original); fără bibliotecă rămâne robotul desenat ----------
@@ -207,12 +207,13 @@
     var tip = new T.Mesh(new T.SphereGeometry(0.13, 32, 24), tipMat); tip.position.y = 1.34; head.add(tip);
     // little arms
     var arms = [-1, 1].map(function (s) { var a = new T.Mesh(new T.SphereGeometry(1, 32, 24), std(0x2f6fb8, 0.35, 0.1)); a.scale.set(0.16, 0.24, 0.16); a.position.set(s * 1.0, -0.62, 0.15); g.add(a); return a; });
-    var self = { el: ren.domElement, mood: 'ok', hopAt: -9, look: 0 };
+    var self = { el: ren.domElement, mood: 'ok', hopAt: -9, look: 0, lookY: 0, waveAt: -9 };
+    self.wave = function (t) { self.waveAt = t; self.hopAt = t; };
     self.setMood = function (m) {
       self.mood = m;
       tipMat.color.set(m === 'worry' ? 0xff8a65 : 0xffd54f); tipMat.emissive.set(m === 'worry' ? 0xff5722 : 0xffb300);
       mouth.rotation.z = Math.PI; mouth.position.y = -0.2;
-      mouth.scale.set(m === 'happy' ? 1.35 : 1, m === 'happy' ? 1.35 : 1, 1);
+      mouth.scale.set(m === 'happy' ? 1.7 : 1, m === 'happy' ? 1.7 : 1, 1); mouth.position.y = m === 'happy' ? -0.24 : -0.2;
     };
     self.hop = function (t) { self.hopAt = t; };
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -221,11 +222,13 @@
       var a = still ? 0 : 1, dt = t - self.hopAt, hop = dt < 0.6 ? Math.sin(dt / 0.6 * Math.PI) * 0.35 : 0;
       var cheer = self.mood === 'happy' && dt < 2.2 ? dt / 2.2 * Math.PI * 2 : 0;
       g.position.y = a * (Math.sin(t * 1.8) * 0.07 + hop);
-      g.rotation.y = a * (Math.sin(t * 0.6) * 0.3 + self.look * 0.5) + cheer;
+      g.rotation.y = a * (Math.sin(t * 0.6) * 0.2 + self.look * 0.75) + cheer;
+      head.rotation.x = a * self.lookY * 0.5;
       head.rotation.z = a * (self.mood === 'worry' ? Math.sin(t * 1.3) * 0.08 : Math.sin(t * 0.9) * 0.04);
-      var blink = (t % 4.3) < 0.13 ? 0.15 : 1;
-      eyes.forEach(function (e) { e.scale.y = 0.17 * blink; e.position.x = Math.sign(e.position.x) * 0.3 + self.look * 0.08; });
-      arms.forEach(function (arm, i) { arm.rotation.z = a * (self.mood === 'happy' && dt < 2.2 ? (i ? -1 : 1) * Math.sin(t * 9) * 0.6 : Math.sin(t * 1.8 + i) * 0.15); });
+      var wd = t - self.waveAt, waving = wd >= 0 && wd < 2.2, bd = wd - 0.1;
+      var blink = ((t % 4.3) < 0.13 || (bd > 0 && bd < 0.14) || (bd > 0.35 && bd < 0.49)) ? 0.15 : 1;
+      eyes.forEach(function (e) { e.scale.y = 0.17 * blink; e.position.x = Math.sign(e.position.x) * 0.3 + self.look * 0.1; e.position.y = 0.08 - self.lookY * 0.08; });
+      arms.forEach(function (arm, i) { if (i && waving) { arm.position.set(1.18, -0.05, 0.2); arm.rotation.z = a * Math.sin(wd * 15) * 0.7; return; } arm.position.set((i ? 1 : -1) * 1.0, -0.62, 0.15); arm.rotation.z = a * (self.mood === 'happy' && dt < 2.2 ? (i ? -1 : 1) * Math.sin(t * 9) * 0.6 : Math.sin(t * 1.8 + i) * 0.15); });
       tipMat.emissiveIntensity = 0.6 + 0.4 * Math.sin(t * 3.5);
       ren.render(scene, cam);
     };
@@ -236,11 +239,16 @@
   const visible = el => el.isConnected && el.offsetWidth > 0;
   function init3D() {
     const mascotEl = document.querySelector('.mascot'), faceEl = head.firstChild;
-    mascotBot = makeBot(92, 100); faceBot = makeBot(58, 64);
+    const W = innerWidth >= 900 ? 116 : 80; mascotBot = makeBot(W, Math.round(W * 1.11)); faceBot = makeBot(58, 64);
     if (!mascotBot) return;
     mascotEl.replaceChildren(mascotBot.el); mascotEl.classList.add('bot3d');
     if (faceBot) faceEl.replaceChildren(faceBot.el);
-    addEventListener('mousemove', e => { const l = (e.clientX / innerWidth - 0.5) * 1.2; BOTS.forEach(x => { x.look = l; }); });
+    let mx = innerWidth / 2, my = innerHeight / 2, lockT = 0;
+    const aim = (x, px, py) => { const r = x.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; x.look = Math.max(-1, Math.min(1, (px - cx) / 350)); x.lookY = Math.max(-1, Math.min(1, (py - cy) / 300)); };
+    addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; if (clock() < lockT) return; BOTS.forEach(x => aim(x, mx, my)); });
+    // la fiecare întrebare nouă robotul se uită ~2,8 s la text
+    const lookQ = q => { const r = q.getBoundingClientRect(), px = r.left + Math.min(r.width / 2, 160), py = r.top + r.height / 2; lockT = clock() + 2.8; BOTS.forEach(x => aim(x, px, py)); setTimeout(() => { if (clock() >= lockT - 0.05) BOTS.forEach(x => aim(x, mx, my)); }, 2900); };
+    new MutationObserver(() => { const q = document.querySelector('.q:not([data-seen])'); if (q) { q.dataset.seen = 1; lookQ(q); } }).observe(document.body, { childList: true, subtree: true });
     (function loop() { const t = clock(); BOTS.forEach(x => { if (visible(x.el)) x.tick(t); }); requestAnimationFrame(loop); })();
   }
   function react(mood) {

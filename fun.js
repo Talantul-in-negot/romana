@@ -64,7 +64,7 @@
     bubble.textContent = text; bubble.classList.add('show');
     clearTimeout(timer); timer = setTimeout(() => bubble.classList.remove('show'), ms || 3200);
   }
-  function hop(cls) { mascot.classList.remove('hop', 'shake'); void mascot.offsetWidth; mascot.classList.add(cls); window.HELPER && HELPER.react(cls === 'shake' ? 'worry' : 'happy'); }
+  function hop(cls) { mascot.classList.remove('hop', 'shake'); void mascot.offsetWidth; mascot.classList.add(cls); if (cls !== 'shake' && window.HELPER) HELPER.react('happy'); }
 
   const TIPS = [
     'Acoperă definiția și spune-o cu voce tare. Apoi verifică!',

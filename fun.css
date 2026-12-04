@@ -221,3 +221,6 @@ a.card[href="#/u/u5"]{border-top-color:#cc5de8}a.card[href="#/u/u5"]::after{cont
 /* după un răspuns, loc mai mult pentru el */
 .helper-pop.answered .helper-qs{display:none}
 @media(max-width:600px){.helper-pop.answered .helper-title span{display:none}.helper-pop{max-height:76vh}}
+
+/* robot mai mare pe calculator */
+@media(min-width:900px){.mascot.robot{width:116px;height:129px}}
