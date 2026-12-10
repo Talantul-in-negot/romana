@@ -145,8 +145,10 @@ a.card[href="#/u/u5"]{border-top-color:#cc5de8}a.card[href="#/u/u5"]::after{cont
   :root:not([data-scene=linistit]) main{margin:0 12px 18px;padding:14px 10px 40px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
   .scene .sun{display:none}
   .scene .cloud{width:calc(var(--w)*.42);height:calc(var(--w)*.21);top:var(--tm);z-index:1}
-  #scene-pick{font-size:12px;padding:3px 4px;max-width:118px}
-  #theme{width:30px;height:30px}
+  /* 16px: altfel iPhone-ul mărește pagina când atingi selectorul */
+  #scene-pick{font-size:16px;height:38px;padding:4px 8px;max-width:150px}
+  #theme{width:36px;height:36px}
+  :root[data-scene] .brand{min-width:0}
 }
 /* ecrane medii: meniul trece pe al doilea rând */
 @media(min-width:601px) and (max-width:1140px){.top{row-gap:8px}.top nav{order:3;width:100%;flex-wrap:wrap}}
