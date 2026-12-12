@@ -118,33 +118,25 @@
         parts.push(h('p', {}, `Lecția „${cur.l.title}” are ${cur.l.theory.length} noțiuni. Cele marcate ca importante:`));
         const imp = cur.l.theory.filter(t => t.important).slice(0, 3);
         (imp.length ? imp : cur.l.theory.slice(0, 3)).forEach(t => parts.push(noteCard({ t, l: cur.l, u: cur.u }, false)));
-        window.FUN && FUN.helperSaid && FUN.helperSaid(true);
         return { noduri: parts, gasit: true };
       }
     }
-    const faq = FAQ.find(f => f.k.test(n));
     const r = search(q);
-    if (faq) {
-      parts.push(h('div', { class: 'helper-card' }, h('b', {}, faq.q), h('p', {}, faq.a),
-        faq.go && h('a', { class: 'btn', href: faq.go[0], onclick: () => { if (innerWidth < 700) close(); } }, faq.go[1])));
-    }
-    if (faq && r.hits.length && r.hits[0].sc < 7) r.hits.length = 0;
-    if (r.hits.length) {
-      if (!faq) parts.push(h('p', {}, 'Am găsit asta:'));
-      parts.push(noteCard(r.hits[0], !faq));
-      const more = r.hits.filter((x, i) => i > 0 && x.term !== r.hits[0].term && x.sc >= r.hits[0].sc * 0.6).slice(0, 3);
-      if (more.length) parts.push(h('p', { class: 'muted' }, 'Vezi și:'), ...more.map(x => noteCard(x, false)));
-    }
-    if (r.themes.length) parts.push(h('p', {}, r.themes.map(t => h('a', { class: 'btn ghost', href: '#/topic/' + t.id, onclick: () => { if (innerWidth < 700) close(); } }, `${t.icon} Recapitulare: ${t.title}`))));
-    if (!parts.length) {
-      parts.push(h('div', { class: 'helper-card' }, h('b', {}, 'Nu am găsit un răspuns.'),
-        h('p', {}, 'Încearcă un singur termen din lecții, de exemplu „hiat”, „dativ” sau „gerunziu”. Sau caută în glosar.'),
-        h('a', { class: 'btn ghost', href: '#/glossary', onclick: () => { if (innerWidth < 700) close(); } }, '🔎 Deschide Glosarul')));
-      const sug = Robotel.voiaiSa(ALL.map(x => ({ label: plain(x.t.term), n: x.term })), q); // „Voiai să întrebi…?”
-      if (sug) parts.push(sug);
-    }
-    window.FUN && FUN.helperSaid && FUN.helperSaid(parts.length > 0 && (r.hits.length > 0 || !!faq));
-    return { noduri: parts, gasit: parts.length > 0 && (r.hits.length > 0 || !!faq) };
+    // scheletul răspunsului (întrebări frecvente → rezultat → „Vezi și” → „nu am găsit”) vine din motorul comun
+    return Robotel.compune({
+      q, faq: FAQ, hits: r.hits,
+      carduri: {
+        faq: f => h('div', { class: 'helper-card' }, h('b', {}, f.q), h('p', {}, f.a),
+          f.go && h('a', { class: 'btn', href: f.go[0], onclick: () => { if (innerWidth < 700) close(); } }, f.go[1])),
+        hit: noteCard,
+        eticheta: (txt, fel) => fel === 'vezi' ? h('p', { class: 'muted' }, txt) : h('p', {}, txt),
+        nimic: () => h('div', { class: 'helper-card' }, h('b', {}, 'Nu am găsit un răspuns.'),
+          h('p', {}, 'Încearcă un singur termen din lecții, de exemplu „hiat”, „dativ” sau „gerunziu”. Sau caută în glosar.'),
+          h('a', { class: 'btn ghost', href: '#/glossary', onclick: () => { if (innerWidth < 700) close(); } }, '🔎 Deschide Glosarul')),
+      },
+      post: r.themes.length ? [h('p', {}, r.themes.map(t => h('a', { class: 'btn ghost', href: '#/topic/' + t.id, onclick: () => { if (innerWidth < 700) close(); } }, `${t.icon} Recapitulare: ${t.title}`)))] : [],
+      cand: () => ALL.map(x => ({ label: plain(x.t.term), n: x.term })),
+    });
   }
 
   // ---------- fereastra, mascota și robotul 3D vin din motorul comun (shared/robotel.v2.js) ----------
@@ -163,6 +155,8 @@
     priveste: { nou: '.q' },
     sugestii: suggestions,
     raspunde: answer,
+    salut: 'Salut! Întreabă-mă ceva din lecții. Răspund din textul lor și te duc la locul răspunsului.',
+    laRaspuns: ok => { window.FUN && FUN.helperSaid && FUN.helperSaid(ok); },
     sinonime: [['subiect omis', 'subiect neexprimat'], ['verb de legatura', 'verb copulativ'], ['terminatie', 'desinenta']],
     laDeschidere: () => { const m = document.querySelector('.mascot'); m && m.classList.add('seen'); },
   });
