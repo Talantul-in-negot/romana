@@ -15,3 +15,11 @@ Fun.start({
     });
   },
 });
+
+// XP, niveluri, insigne și zile la rând (shared/recompense.v1.js); plăcuța stă în antet, lângă butonul de temă
+Recompense.start({
+  cheie: 'rom6-xp',
+  loc: p => document.getElementById('theme').before(p),
+  josPeTelefon: true,
+  insigne: [{ id: 'seturi', ic: '📚', nume: 'Cititor atent', desc: '10 seturi de exerciții terminate', numara: ev => ev.tip === 'final' && ev.mod === 'exersare', prag: 10 }],
+});
