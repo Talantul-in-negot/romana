@@ -140,6 +140,8 @@
       parts.push(h('div', { class: 'helper-card' }, h('b', {}, 'Nu am găsit un răspuns.'),
         h('p', {}, 'Încearcă un singur termen din lecții, de exemplu „hiat”, „dativ” sau „gerunziu”. Sau caută în glosar.'),
         h('a', { class: 'btn ghost', href: '#/glossary', onclick: () => { if (innerWidth < 700) close(); } }, '🔎 Deschide Glosarul')));
+      const sug = Robotel.voiaiSa(ALL.map(x => ({ label: plain(x.t.term), n: x.term })), q); // „Voiai să întrebi…?”
+      if (sug) parts.push(sug);
     }
     window.FUN && FUN.helperSaid && FUN.helperSaid(parts.length > 0 && (r.hits.length > 0 || !!faq));
     return { noduri: parts, gasit: parts.length > 0 && (r.hits.length > 0 || !!faq) };
@@ -161,6 +163,7 @@
     priveste: { nou: '.q' },
     sugestii: suggestions,
     raspunde: answer,
+    sinonime: [['subiect omis', 'subiect neexprimat'], ['verb de legatura', 'verb copulativ'], ['terminatie', 'desinenta']],
     laDeschidere: () => { const m = document.querySelector('.mascot'); m && m.classList.add('seen'); },
   });
   if (window.FUN && FUN.bindHelper) FUN.bindHelper();
