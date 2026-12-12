@@ -60,22 +60,8 @@
     const at = (txt, k) => (' ' + txt).includes(' ' + k);
     const themes = THEMES.filter(t => { const n = norm(t.title); return toks.every(k => at(n, k)); });
     const inTheme = new Set(themes.flatMap(t => t.lessons));
-    let hits = [];
-    const pass = relaxed => ALL.forEach((x, idx) => {
-      let matched = 0, sc = 0;
-      toks.forEach(k => {
-        const a = at(x.term, k), b = at(x.lt, k), c = at(x.text, k);
-        if (a || b || c) matched++;
-        sc += (a ? 4 : 0) + (b ? 2 : 0) + (c ? 1 : 0);
-      });
-      if (relaxed ? !toks.some(k => at(x.term, k) || at(x.lt, k)) : matched < (toks.length <= 2 ? toks.length : Math.ceil(toks.length * 2 / 3)) || !sc) return;
-      if (matched === toks.length) sc += 3;
-      if (inTheme.has(x.l.id)) sc += 2;
-      hits.push({ ...x, sc, idx });
-    });
-    pass(false);
-    if (!hits.length && toks.length > 1) pass(true);
-    hits.sort((a, b) => b.sc - a.sc || a.idx - b.idx);
+    // căutarea comună (shared/robotel.v2.js); bonus pentru lecțiile din temele găsite
+    const { hits } = Robotel.cauta(ALL, query, { norm, stem, stop: STOP, bonus: x => inTheme.has(x.l.id) ? 2 : 0 });
     return { toks, hits, themes };
   }
 
