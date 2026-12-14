@@ -1,6 +1,7 @@
 /* Limba română cl. a VI-a – setările aplicației de lecții.
    Paginile (lecții, teorie, exerciții, glosar, progres) vin din nucleul comun shared/lectii.v1.js. */
 Lectii.start({
+  statistici: { app: 'romana', eticheta: 'Limba română' }, // jurnalul de răspunsuri (shared/statistici.v1.js)
   cheie: 'rom6-v1', // progresul salvat al elevilor rămâne același
   titlu: 'Limba română – clasa a VI-a',
   // text marcat: [[cuvântul despre care vorbim]] = subliniat, {{desinență / grup de litere}} = colorat. Pot fi imbricate: [[căuta{{se}}m]]
