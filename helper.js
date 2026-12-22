@@ -39,6 +39,8 @@
   const FAQ = [
     { k: /(cum|de unde).*(invat|incep|folos|studi)|ajutor|cum merge/, q: 'Cum învăț cu aplicația?',
       a: 'Alege o lecție. La „Teorie” citești definițiile, la „Flashcarduri” te autotestezi, iar la „Exersează” primești întrebări. O noțiune e înțeleasă când o declari ȘI treci testele ei.', go: ['#/', 'Mergi la lecții'] },
+    { k: /salv|pastr|se pierde|telefon|calculator|browser/, q: 'Unde se salvează progresul?',
+      a: 'În browserul în care înveți, pe acel dispozitiv. Ca să îl muți pe alt telefon sau browser, scrie-mi „Deschide statisticile”, apasă „Salvează progresul”, apoi pe celălalt dispozitiv „Încarcă progres”.', go: null },
     { k: /progres|inteles|acoper|cat am|statistic/, q: 'Cum văd ce am înțeles?',
       a: 'Pe pagina „Progres” vezi noțiunile înțelese, cele slabe și lecțiile terminate. Fiecare unitate arată și câte noțiuni ai acoperit.', go: ['#/stats', 'Deschide Progres'] },
     { k: /greseal|recapitul|repet|test|examen/, q: 'Cum recapitulez?',
@@ -47,8 +49,6 @@
       a: 'În fiecare lecție ai fila „Fișă”, cu definițiile pe o pagină. Apeși „Tipărește”. Poți tipări și toată unitatea sau o temă.', go: ['#/', 'Alege o lecție'] },
     { k: /decor|animal|fundal|culor|tema intunecat|intunecat|mascot/, q: 'Cum schimb decorul?',
       a: 'Din lista de sus alegi Pădure, Ocean, Spațiu, Savană, Fermă sau Liniștit. Butonul rotund ◐ pornește tema întunecată.', go: null },
-    { k: /salv|pastr|se pierde|telefon|calculator|browser/, q: 'Unde se salvează progresul?',
-      a: 'În browserul în care înveți, pe acel dispozitiv. Dacă folosești alt telefon sau alt browser, începi de la zero.', go: null },
     { k: /glosar|cauta|caut/, q: 'Cum caut un termen?',
       a: 'În „Glosar” scrii un cuvânt (de exemplu „verbul”, „hiat” sau „dativ”) și apar noțiunile, lecția și tema lor. Mă poți întreba și pe mine direct.', go: ['#/glossary', 'Deschide Glosarul'] }
   ];

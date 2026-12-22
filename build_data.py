@@ -1,5 +1,8 @@
 """Merge u1..u5.json (extracted from the textbook) into data.js and report problems.
-Usage: python -I -X utf8 build_data.py <dir with uN.json>
+Usage: python -I -X utf8 build_data.py <dir with uN.json> [--force]
+
+data.js has since been edited by hand (questions, flashcards, fixes); the JSON files do not contain
+those edits, so an existing data.js is only overwritten with --force.
 """
 import json, sys, pathlib
 
@@ -27,6 +30,8 @@ for n in range(1, 6):
     units.append(d)
 
 out = pathlib.Path(__file__).parent / "data.js"
+if out.exists() and "--force" not in sys.argv:
+    sys.exit("data.js exists and holds edits that are not in the JSON files; pass --force to overwrite it")
 out.write_text("window.DATA = " + json.dumps({"units": units}, ensure_ascii=False) + ";\n", encoding="utf-8")
 th = sum(len(l["theory"]) for u in units for l in u["lessons"])
 qz = sum(len(l["quiz"]) for u in units for l in u["lessons"])

@@ -1,7 +1,7 @@
 /* Adaptat din matematica/tests/e2e.browser.js (lecțiile fără exerciții sunt sărite).
  * Test complet în browser: deschide fiecare pagină și rezolvă prin interfață toate seturile cu răspunsurile din aplicație.
  * Rulare (pe pagina deschisă a aplicației):  await import('/tests/e2e.browser.js')  apoi citește window.__e2e.
- * Atenție: șterge progresul salvat în browserul respectiv. */
+ * Datele salvate nu sunt atinse; după test, reîncarcă pagina ca să le vezi din nou. */
 window.__e2e = { done: false, pages: 0, sets: 0, answered: 0, problems: [], errors: [] };
 (async () => {
   const R = window.__e2e;
@@ -10,7 +10,12 @@ window.__e2e = { done: false, pages: 0, sets: 0, answered: 0, problems: [], erro
   addEventListener('error', e => R.errors.push(e.message));
   const cerr = console.error;
   console.error = (...a) => { R.errors.push(String(a[0])); cerr(...a); };
-  ['rom6-v1', 'rom6-scene'].forEach(k => localStorage.removeItem(k)); // doar datele acestei aplicații: pe același site sunt și alte aplicații
+  // până la reîncărcare, cheile aplicației se citesc și se scriu doar în memorie: răspunsurile testului nu ajung în progres, puncte sau statistici
+  const KEYS = new Set(['rom6-v1', 'rom6-scene', 'rom6-xp', 'stat:romana']), mem = new Map(), P = Storage.prototype;
+  const { getItem, setItem, removeItem } = P, fake = (s, k) => s === localStorage && KEYS.has(k);
+  P.getItem = function (k) { return fake(this, k) ? (mem.has(k) ? mem.get(k) : null) : getItem.call(this, k); };
+  P.setItem = function (k, v) { if (fake(this, k)) mem.set(k, String(v)); else setItem.call(this, k, v); };
+  P.removeItem = function (k) { if (fake(this, k)) mem.delete(k); else removeItem.call(this, k); };
   const sel = document.getElementById('scene-pick'); sel.value = 'linistit'; sel.onchange();
   const app = document.getElementById('app');
   const txt = s => String(s).replace(/\[\[|\]\]|\{\{|\}\}|\^\^/g, '');
@@ -93,6 +98,5 @@ window.__e2e = { done: false, pages: 0, sets: 0, answered: 0, problems: [], erro
     }
     for (const hash of ['#/glossary', '#/review', '#/stats']) await go(hash);
   } catch (e) { R.errors.push(String(e && e.stack || e)); }
-  ['mat6-v1', 'mat6-scene'].forEach(k => localStorage.removeItem(k)); // doar datele acestei aplicații: pe același site sunt și alte aplicații
   R.done = true;
 })();

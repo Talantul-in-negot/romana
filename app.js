@@ -4,6 +4,18 @@ Lectii.start({
   statistici: { app: 'romana', eticheta: 'Limba română' }, // jurnalul de răspunsuri (shared/statistici.v1.js)
   cheie: 'rom6-v1', // progresul salvat al elevilor rămâne același
   titlu: 'Limba română – clasa a VI-a',
+  resetare: ['rom6-xp', 'stat:romana'], // „Resetează progresul” șterge și punctele, și statisticile
+  // răspuns scris: diacriticele și majusculele nu contează, dar cratima și semnele da („vi-i” nu e „vii”, „!” nu e „?”)
+  acelasiRaspuns(scris, corect) {
+    const n = s => {
+      const t = String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\u2010-\u2015\u2212]/g, '-').replace(/["'„”“«»’‘]/g, '')
+        .replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim();
+      // punctul de la final și cratimele de la margini („-ule”) nu contează; un răspuns format doar din semne rămâne întreg
+      return /[a-z0-9]/.test(t) ? t.replace(/[.,;:!?]+$/, '').replace(/^-+|-+$/g, '').trim() : t;
+    };
+    return n(scris) === n(corect);
+  },
   // text marcat: [[cuvântul despre care vorbim]] = subliniat, {{desinență / grup de litere}} = colorat. Pot fi imbricate: [[căuta{{se}}m]]
   rich(str, { h }) {
     const root = document.createDocumentFragment();

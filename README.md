@@ -5,5 +5,5 @@ Aplicație statică (HTML/JS, fără build) pentru învățarea teoriei din manu
 
 Rulare: `python -m http.server 8765` în acest folder, apoi http://localhost:8765
 
-- `data.js` – conținutul (generat din JSON cu `build_data.py`)
+- `data.js` – conținutul (inițial generat din JSON cu `build_data.py`; acum se editează direct, întrebările noi la coada listelor, ca progresul salvat să rămână valabil)
 - Conținutul urmează manualul Art Klett (aprobat MEN 5022/2023); aplicație de studiu neoficială.
