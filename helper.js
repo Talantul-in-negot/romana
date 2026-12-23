@@ -124,7 +124,7 @@
     const r = search(q);
     // scheletul răspunsului (întrebări frecvente → rezultat → „Vezi și” → „nu am găsit”) vine din motorul comun
     return Robotel.compune({
-      q, faq: FAQ, hits: r.hits, nesigur: true,
+      q, faq: FAQ, hits: r.hits, nesigur: true, tema: x => Lectii.tema(x.t, x.l, (x.t.examples || []).length), // cardul mare arată toate exemplele
       carduri: {
         faq: f => h('div', { class: 'helper-card' }, h('b', {}, f.q), h('p', {}, f.a),
           f.go && h('a', { class: 'btn', href: f.go[0], onclick: () => { if (innerWidth < 700) close(); } }, f.go[1])),
@@ -155,6 +155,7 @@
     priveste: { nou: '.q' },
     // „Ce fac acum?” și „Dă-mi un indiciu”: lecțiile, exercițiile și regulile vin din nucleul comun (shared/lectii.v1.js)
     pasi: () => Lectii.pasi(), exerseaza: s => Lectii.exerseaza(s), indiciu: q => Lectii.regula(q), desen: s => rich(s),
+    teme: true,
     pot: 'îți explic o noțiune din lecții și te duc la locul ei',
     sterge: 'Pe pagina „Progres”, butonul „Resetează progresul” șterge lecțiile învățate, punctele și statisticile. Nu se poate anula. Dacă vrei să le păstrezi, apasă întâi „Salvează progresul” în ecranul de statistici.',
     sugestii: suggestions,
