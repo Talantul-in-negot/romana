@@ -156,6 +156,8 @@
     // „Ce fac acum?” și „Dă-mi un indiciu”: lecțiile, exercițiile și regulile vin din nucleul comun (shared/lectii.v1.js)
     pasi: () => Lectii.pasi(), exerseaza: s => Lectii.exerseaza(s), indiciu: q => Lectii.regula(q), desen: s => rich(s),
     teme: true,
+    // „Întreabă-mă tu” și planul de test (shared/antrenor.v1.js)
+    seturi: () => Lectii.seturi(), exercitii: () => Lectii.optiuni(),
     pot: 'îți explic o noțiune din lecții și te duc la locul ei',
     sterge: 'Pe pagina „Progres”, butonul „Resetează progresul” șterge lecțiile învățate, punctele și statisticile. Nu se poate anula. Dacă vrei să le păstrezi, apasă întâi „Salvează progresul” în ecranul de statistici.',
     sugestii: suggestions,
