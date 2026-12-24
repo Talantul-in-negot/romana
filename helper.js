@@ -60,8 +60,11 @@
     const at = (txt, k) => (' ' + txt).includes(' ' + k);
     const themes = THEMES.filter(t => { const n = norm(t.title); return toks.every(k => at(n, k)); });
     const inTheme = new Set(themes.flatMap(t => t.lessons));
-    // căutarea comună (shared/robotel.v2.js); bonus pentru lecțiile din temele găsite
+    // căutarea comună (shared/robotel.v2.js); bonus pentru lecțiile din temele găsite; noțiunea cu numele exact trece prima
+    // („subiectul” e „Subiectul”, nu „Momentele subiectului literar”)
+    const exact = x => { const t = x.term.split(' ').filter(w => w.length > 2 && !STOP.has(w)).map(stem); return t.length === toks.length && toks.every(k => t.includes(k)); };
     const { hits } = Robotel.cauta(ALL, query, { norm, stem, stop: STOP, bonus: x => inTheme.has(x.l.id) ? 2 : 0 });
+    const i = hits.findIndex(exact); if (i > 0) hits.unshift(Object.assign(hits.splice(i, 1)[0], { sc: hits[0].sc }));
     return { toks, hits, themes };
   }
 
@@ -157,7 +160,8 @@
     pasi: () => Lectii.pasi(), exerseaza: s => Lectii.exerseaza(s), indiciu: q => Lectii.regula(q), desen: s => rich(s),
     teme: true,
     // „Întreabă-mă tu” și planul de test (shared/antrenor.v1.js)
-    seturi: () => Lectii.seturi(), exercitii: () => Lectii.optiuni(),
+    limba: true, // „cum se scrie …”, „ce parte de vorbire e …”: spune că nu poate analiza și arată regulile
+    seturi: () => Lectii.seturi(), notiuni: () => Lectii.notiuni(), exercitii: () => Lectii.optiuni(),
     pot: 'îți explic o noțiune din lecții și te duc la locul ei',
     sterge: 'Pe pagina „Progres”, butonul „Resetează progresul” șterge lecțiile învățate, punctele și statisticile. Nu se poate anula. Dacă vrei să le păstrezi, apasă întâi „Salvează progresul” în ecranul de statistici.',
     sugestii: suggestions,
