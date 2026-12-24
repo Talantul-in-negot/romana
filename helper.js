@@ -40,7 +40,7 @@
     { k: /(cum|de unde).*(invat|incep|folos|studi)|ajutor|cum merge/, q: 'Cum învăț cu aplicația?',
       a: 'Alege o lecție. La „Teorie” citești definițiile, la „Flashcarduri” te autotestezi, iar la „Exersează” primești întrebări. O noțiune e înțeleasă când o declari ȘI treci testele ei.', go: ['#/', 'Mergi la lecții'] },
     { k: /salv|pastr|se pierde|telefon|calculator|browser/, q: 'Unde se salvează progresul?',
-      a: 'În browserul în care înveți, pe acel dispozitiv. Ca să îl muți pe alt telefon sau browser, scrie-mi „Deschide statisticile”, apasă „Salvează progresul”, apoi pe celălalt dispozitiv „Încarcă progres”.', go: null },
+      a: 'În browserul în care înveți, pe acel dispozitiv. Ca să îl muți pe alt telefon sau browser, scrie-mi „Deschide statisticile”, apasă „Mută pe alt aparat”, apoi deschide linkul pe celălalt dispozitiv.', go: null },
     { k: /progres|inteles|acoper|cat am|statistic/, q: 'Cum văd ce am înțeles?',
       a: 'Pe pagina „Progres” vezi noțiunile înțelese, cele slabe și lecțiile terminate. Fiecare unitate arată și câte noțiuni ai acoperit.', go: ['#/stats', 'Deschide Progres'] },
     { k: /greseal|recapitul|repet|test|examen/, q: 'Cum recapitulez?',
