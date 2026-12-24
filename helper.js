@@ -161,6 +161,7 @@
     teme: true,
     // „Întreabă-mă tu” și planul de test (shared/antrenor.v1.js)
     limba: true, // „cum se scrie …”, „ce parte de vorbire e …”: spune că nu poate analiza și arată regulile
+    evaluare: 'romana', // proba la care ține aplicația: planul și simulările pentru Evaluarea Națională
     seturi: () => Lectii.seturi(), notiuni: () => Lectii.notiuni(), exercitii: () => Lectii.optiuni(),
     pot: 'îți explic o noțiune din lecții și te duc la locul ei',
     sterge: 'Pe pagina „Progres”, butonul „Resetează progresul” șterge lecțiile învățate, punctele și statisticile. Nu se poate anula. Dacă vrei să le păstrezi, apasă întâi „Salvează progresul” în ecranul de statistici.',
