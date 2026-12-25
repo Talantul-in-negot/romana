@@ -57,10 +57,13 @@ window.__e2e = { done: false, pages: 0, sets: 0, answered: 0, problems: [], erro
       button(box, 'Verifică').click();
     }
   };
+  // lecțiile adaugă la sfârșitul setului întrebări de recapitulare din lecțiile trecute: le căutăm între cele deja văzute
+  const vazute = [];
   const run = async (items, label) => {
     const box = app.querySelector('.q').closest('.card');
-    for (let n = 0; n < items.length; n++) {
-      const q = items.find(x => matches(box, x));
+    vazute.push(...items);
+    for (let n = 0; !box.querySelector('.big') && n < items.length + 50; n++) {
+      const q = items.find(x => matches(box, x)) || vazute.find(x => matches(box, x));
       if (!q) { R.problems.push(`${label} întrebare negăsită: ${box.querySelector('.q').textContent}`); return; }
       solve(box, q);
       const fb = box.querySelector('.fb');
